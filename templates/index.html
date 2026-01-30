@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Housing Support Assistant</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries,typography"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        primary: "#fca5a5",
+                        "primary-dark": "#f87171",
+                        "background-light": "#f3f4f6",
+                        "card-light": "#ffffff",
+                    },
+                    fontFamily: {
+                        sans: ["Inter", "sans-serif"],
+                    },
+                },
+            },
+        };
+    </script>
+    <style type="text/tailwindcss">
+        @layer base {
+            body { @apply bg-background-light text-slate-900 overflow-hidden h-screen; }
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+    <style>
+        body {
+            min-height: max(884px, 100dvh);
+        }
+        
+        /* Dark mode styles */
+        body.dark-mode {
+            background-color: #0f172a;
+        }
+        
+        body.dark-mode .bg-white {
+            background-color: #1e293b !important;
+        }
+        
+        body.dark-mode .bg-slate-100 {
+            background-color: #334155 !important;
+        }
+        
+        body.dark-mode .bg-slate-50 {
+            background-color: #475569 !important;
+        }
+        
+        body.dark-mode .bg-slate-900 {
+            background-color: #020617 !important;
+        }
+        
+        body.dark-mode .text-slate-800 {
+            color: #f1f5f9 !important;
+        }
+        
+        body.dark-mode .text-slate-700 {
+            color: #e2e8f0 !important;
+        }
+        
+        body.dark-mode .text-slate-600 {
+            color: #cbd5e1 !important;
+        }
+        
+        body.dark-mode .text-slate-500 {
+            color: #94a3b8 !important;
+        }
+        
+        body.dark-mode .text-slate-400 {
+            color: #64748b !important;
+        }
+        
+        body.dark-mode .border-slate-200 {
+            border-color: #475569 !important;
+        }
+        
+        body.dark-mode .border-slate-800 {
+            border-color: #334155 !important;
+        }
+        
+        body.dark-mode .border-t {
+            border-color: #475569 !important;
+        }
+        
+        body.dark-mode .shadow-lg {
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.5) !important;
+        }
+        
+        body.dark-mode .shadow-sm {
+            box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.3) !important;
+        }
+    </style>
+</head>
+<body class="flex">
+    <!-- Left Sidebar Navigation -->
+    <nav class="w-16 lg:w-20 bg-slate-900 flex flex-col items-center py-6 gap-8 border-r border-slate-800 flex-shrink-0">
+        <div class="w-10 h-10 bg-primary rounded-xl flex items-center justify-center text-white mb-4">
+            <span class="material-symbols-outlined">support_agent</span>
+        </div>
+        <div class="flex flex-col gap-6 flex-1">
+            <button class="text-slate-400 hover:text-white transition-colors group relative">
+                <span class="material-symbols-outlined text-2xl">home</span>
+                <span class="absolute left-14 bg-slate-800 text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 whitespace-nowrap pointer-events-none">Home</span>
+            </button>
+            <button class="text-white transition-colors group relative border-l-2 border-primary pl-1 -ml-0.5">
+                <span class="material-symbols-outlined text-2xl">chat_bubble</span>
+                <span class="absolute left-14 bg-slate-800 text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 whitespace-nowrap pointer-events-none">Messages</span>
+            </button>
+            <button class="text-slate-400 hover:text-white transition-colors group relative">
+                <span class="material-symbols-outlined text-2xl">confirmation_number</span>
+                <span class="absolute left-14 bg-slate-800 text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 whitespace-nowrap pointer-events-none">Tickets</span>
+            </button>
+            <button class="text-slate-400 hover:text-white transition-colors group relative">
+                <span class="material-symbols-outlined text-2xl">library_books</span>
+                <span class="absolute left-14 bg-slate-800 text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 whitespace-nowrap pointer-events-none">Knowledge Base</span>
+            </button>
+        </div>
+        <div class="flex flex-col gap-6 mt-auto">
+            <button class="text-slate-400 hover:text-white transition-colors group relative" onclick="toggleStats()">
+                <span class="material-symbols-outlined text-2xl">settings</span>
+                <span class="absolute left-14 bg-slate-800 text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 whitespace-nowrap pointer-events-none">Settings</span>
+            </button>
+            <div class="w-8 h-8 rounded-full bg-slate-700 border border-slate-600 overflow-hidden">
+                <span class="material-symbols-outlined text-slate-400 text-2xl">person</span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Conversations Sidebar -->
+    <aside class="w-80 bg-white border-r border-slate-200 flex flex-col flex-shrink-0">
+        <div class="p-6">
+            <h2 class="text-xl font-bold text-slate-800 mb-4">Conversations</h2>
+            <div class="relative">
+                <span class="material-symbols-outlined absolute left-3 top-2.5 text-slate-400 text-xl">search</span>
+                <input class="w-full pl-10 pr-4 py-2 bg-slate-100 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/50" placeholder="Search chats..." type="text"/>
+            </div>
+        </div>
+        <div class="flex-1 overflow-y-auto hide-scrollbar">
+            <div class="px-3 pb-4 space-y-1">
+                <div class="flex items-center gap-3 p-3 bg-primary/10 rounded-xl border border-primary/20 cursor-pointer">
+                    <div class="w-12 h-12 bg-primary rounded-full flex items-center justify-center text-white flex-shrink-0">
+                        <span class="material-symbols-outlined">smart_toy</span>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex justify-between items-baseline">
+                            <h3 class="text-sm font-semibold text-slate-900 truncate">Housing Assistant</h3>
+                            <span class="text-[10px] text-slate-500">Now</span>
+                        </div>
+                        <p class="text-xs text-slate-600 truncate italic" id="conversation-status">Ready to help...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Chat Area -->
+    <main class="flex-1 flex flex-col bg-white">
+        <!-- Header -->
+        <header class="h-16 border-b border-slate-200 px-8 flex items-center justify-between">
+            <div class="flex items-center gap-4">
+                <div class="flex flex-col">
+                    <h1 class="text-base font-bold text-slate-800 flex items-center gap-2">
+                        IT Support Assistant
+                        <span class="inline-block w-2 h-2 bg-emerald-500 rounded-full"></span>
+                    </h1>
+                    <span class="text-xs text-slate-500">Technical Support Agent • Online</span>
+                </div>
+            </div>
+            <div class="flex items-center gap-6">
+                <div class="flex items-center gap-2">
+                    <select id="model-select" class="px-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:ring-1 focus:ring-primary">
+                        <option value="o4-mini">O4-Mini</option>
+                        <option value="llama-70b">Llama-70B</option>
+                        <option value="mixtral">Mixtral</option>
+                    </select>
+                </div>
+                <button onclick="toggleDarkMode()" class="text-slate-400 hover:text-white transition-colors group relative" title="Toggle Dark Mode">
+                    <span class="material-symbols-outlined text-2xl">dark_mode</span>
+                    <div class="absolute inset-0 rounded-lg bg-slate-800 opacity-0 group-hover:opacity-20 transition-opacity"></div>
+                </button>
+                <button onclick="toggleStats()" class="text-slate-400 hover:text-white transition-colors group relative" title="Settings">
+                    <span class="material-symbols-outlined text-2xl">settings</span>
+                    <div class="absolute inset-0 rounded-lg bg-slate-800 opacity-0 group-hover:opacity-20 transition-opacity"></div>
+                </button>
+            </div>
+        </header>
+
+        <!-- Chat Messages -->
+        <div class="flex-1 overflow-y-auto p-8 space-y-8 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] bg-fixed" id="chat-messages">
+            <div class="flex justify-center">
+                <span class="px-3 py-1 bg-slate-100 text-slate-500 text-[11px] font-medium rounded-full uppercase tracking-wider">Today</span>
+            </div>
+            <div class="flex items-start gap-4 max-w-3xl">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-blue-600 flex items-center justify-center flex-shrink-0 shadow-sm border border-slate-200">
+                    <span class="text-white font-bold text-lg">IT</span>
+                </div>
+                <div class="flex flex-col gap-1.5">
+                    <div class="bg-slate-100 text-slate-700 p-4 rounded-2xl rounded-tl-none text-sm leading-relaxed shadow-sm border border-slate-200" style="white-space: pre-wrap;">
+                        Hello! I'm your IT Support Assistant. I'm here to help you with technical questions, system issues, and documentation procedures. How can I assist you today?
+                    </div>
+                    <span class="text-[10px] text-slate-400 ml-1" id="bot-time"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer Input -->
+        <footer class="p-6 bg-white border-t border-slate-200">
+            <div class="max-w-5xl mx-auto bg-slate-50 border border-slate-200 rounded-2xl overflow-hidden focus-within:ring-2 focus-within:ring-primary/50 transition-all">
+                <div class="flex items-end gap-2 p-4">
+                    <textarea id="message-input" class="flex-1 bg-transparent border-none focus:ring-0 text-sm placeholder:text-slate-400 text-slate-700 resize-none min-h-[44px] max-h-32" placeholder="Describe your issue or ask a question..."></textarea>
+                    <div class="flex items-center gap-2 pb-1">
+                        <button onclick="sendMessage()" id="send-button" class="bg-primary hover:bg-primary-dark text-white px-5 py-2.5 rounded-xl flex items-center gap-2 shadow-lg shadow-primary/25 font-semibold text-sm transition-all active:scale-95">
+                            <span>Send Message</span>
+                            <span class="material-symbols-outlined text-lg">send</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <p class="text-[11px] text-center text-slate-400 mt-4">
+                Housing Support Assistant can make mistakes. Consider checking important info.
+            </p>
+        </footer>
+    </main>
+
+    <!-- Stats Panel (Hidden by default) -->
+    <div id="stats-panel" class="hidden fixed top-20 right-4 bg-white p-4 rounded-xl shadow-lg border border-slate-200 z-50">
+        <h3 class="font-bold text-slate-800 mb-2">Model Stats</h3>
+        <div id="stats-content" class="text-sm text-slate-600 mb-4">Loading...</div>
+        <button onclick="clearConversation()" class="w-full bg-red-500 hover:bg-red-600 text-white px-3 py-2 rounded-lg text-sm font-semibold transition-colors">
+            Clear Conversation
+        </button>
+    </div>
+
+    <script>
+        let currentModel = 'o4-mini';
+        let conversationHistory = [];
+        
+        // Load conversation history from localStorage
+        function loadConversationHistory() {
+            const saved = localStorage.getItem('chatHistory');
+            if (saved) {
+                conversationHistory = JSON.parse(saved);
+                displayConversationHistory();
+            }
+        }
+        
+        // Save conversation history to localStorage
+        function saveConversationHistory() {
+            localStorage.setItem('chatHistory', JSON.stringify(conversationHistory));
+        }
+        
+        // Display conversation history
+        function displayConversationHistory() {
+            const messagesContainer = document.getElementById('chat-messages');
+            // Keep only the welcome message and date separator
+            messagesContainer.innerHTML = messagesContainer.innerHTML.split('</div>')[0] + '</div>';
+            
+            conversationHistory.forEach(msg => {
+                addMessage(msg.content, msg.sender, msg.model, false);
+            });
+        }
+        
+        // Set initial time
+        document.getElementById('bot-time').textContent = new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+        
+        // Load conversation on page load
+        loadConversationHistory();
+        
+        // Load available models
+        async function loadModels() {
+            try {
+                const response = await fetch('/api/models');
+                const data = await response.json();
+                const select = document.getElementById('model-select');
+                
+                select.innerHTML = '';
+                data.models.forEach(model => {
+                    const option = document.createElement('option');
+                    option.value = model;
+                    option.textContent = model.toUpperCase();
+                    select.appendChild(option);
+                });
+            } catch (error) {
+                console.error('Error loading models:', error);
+            }
+        }
+
+        // Send message to chatbot
+        async function sendMessage() {
+            const input = document.getElementById('message-input');
+            const message = input.value.trim();
+            
+            if (!message) return;
+            
+            // Clear input and disable send button
+            input.value = '';
+            document.getElementById('send-button').disabled = true;
+            document.getElementById('conversation-status').textContent = 'Assistant is typing...';
+            
+            // Add user message to chat
+            addMessage(message, 'user');
+            
+            // Show typing indicator
+            showTypingIndicator();
+            
+            try {
+                const response = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        message: message,
+                        model: currentModel
+                    })
+                });
+                
+                const data = await response.json();
+                
+                // Hide typing indicator
+                hideTypingIndicator();
+                
+                if (response.ok) {
+                    addMessage(data.response, 'bot', data.model);
+                    document.getElementById('conversation-status').textContent = 'Ready to help...';
+                } else {
+                    addMessage('Error: ' + (data.error || 'Something went wrong'), 'bot');
+                    document.getElementById('conversation-status').textContent = 'Error occurred';
+                }
+                
+            } catch (error) {
+                hideTypingIndicator();
+                console.error('Chat Error:', error);
+                addMessage(`Connection error: ${error.message}. Please try again.`, 'bot');
+                document.getElementById('conversation-status').textContent = 'Connection error';
+            }
+            
+            // Re-enable send button
+            document.getElementById('send-button').disabled = false;
+            input.focus();
+        }
+
+        // Add message to chat
+        function addMessage(content, sender, model = null, save = true) {
+            const messagesContainer = document.getElementById('chat-messages');
+            const time = new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+            
+            // Escape HTML but preserve formatting
+            const escapeHtml = (text) => {
+                const div = document.createElement('div');
+                div.textContent = text;
+                return div.innerHTML;
+            };
+            
+            const escapedContent = escapeHtml(content);
+            
+            if (sender === 'user') {
+                const messageHTML = `
+                    <div class="flex items-start justify-end gap-4 max-w-3xl ml-auto">
+                        <div class="flex flex-col items-end gap-1.5">
+                            <div class="bg-primary text-white p-4 rounded-2xl rounded-tr-none text-sm leading-relaxed shadow-lg shadow-primary/20" style="white-space: pre-wrap;">
+                                ${escapedContent}
+                            </div>
+                            <span class="text-[10px] text-slate-400 mr-1">${time} • Delivered</span>
+                        </div>
+                        <div class="w-10 h-10 rounded-xl bg-slate-100 overflow-hidden flex-shrink-0 border border-slate-200 flex items-center justify-center">
+                            <span class="material-symbols-outlined text-slate-600">person</span>
+                        </div>
+                    </div>
+                `;
+                messagesContainer.insertAdjacentHTML('beforeend', messageHTML);
+            } else {
+                const messageHTML = `
+                    <div class="flex items-start gap-4 max-w-3xl">
+                        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-blue-600 flex items-center justify-center flex-shrink-0 shadow-sm border border-slate-200">
+                            <span class="text-white font-bold text-lg">IT</span>
+                        </div>
+                        <div class="flex flex-col gap-1.5">
+                            <div class="bg-slate-100 text-slate-700 p-4 rounded-2xl rounded-tl-none text-sm leading-relaxed shadow-sm border border-slate-200" style="white-space: pre-wrap;">
+                                ${escapedContent}
+                            </div>
+                            <span class="text-[10px] text-slate-400 ml-1">${time}${model ? ' • ' + model : ''}</span>
+                        </div>
+                    </div>
+                `;
+                messagesContainer.insertAdjacentHTML('beforeend', messageHTML);
+            }
+            
+            // Save to conversation history
+            if (save) {
+                conversationHistory.push({ content, sender, model, time });
+                saveConversationHistory();
+            }
+            
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        // Typing indicator functions
+        function showTypingIndicator() {
+            const messagesContainer = document.getElementById('chat-messages');
+            const typingHTML = `
+                <div id="typing-indicator" class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-blue-600 flex items-center justify-center flex-shrink-0 shadow-sm border border-slate-200 opacity-60">
+                        <span class="text-white font-bold text-lg">IT</span>
+                    </div>
+                    <div class="flex gap-1.5 bg-slate-50 px-4 py-3 rounded-full border border-slate-100">
+                        <div class="w-1.5 h-1.5 bg-slate-300 rounded-full animate-bounce" style="animation-delay: 0ms;"></div>
+                        <div class="w-1.5 h-1.5 bg-slate-300 rounded-full animate-bounce" style="animation-delay: 200ms;"></div>
+                        <div class="w-1.5 h-1.5 bg-slate-300 rounded-full animate-bounce" style="animation-delay: 400ms;"></div>
+                    </div>
+                </div>
+            `;
+            messagesContainer.insertAdjacentHTML('beforeend', typingHTML);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        function hideTypingIndicator() {
+            const indicator = document.getElementById('typing-indicator');
+            if (indicator) {
+                indicator.remove();
+            }
+        }
+
+        // Model selection change
+        document.getElementById('model-select').addEventListener('change', function(e) {
+            currentModel = e.target.value;
+        });
+
+        // Enter key to send message (Shift+Enter for new line)
+        document.getElementById('message-input').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        });
+
+        // Stats panel functions
+        async function toggleStats() {
+            const panel = document.getElementById('stats-panel');
+            panel.classList.toggle('hidden');
+            
+            if (!panel.classList.contains('hidden')) {
+                await loadStats();
+            }
+        }
+
+        async function loadStats() {
+            try {
+                const response = await fetch('/api/stats');
+                const data = await response.json();
+                const content = document.getElementById('stats-content');
+                
+                let html = '';
+                for (const [model, stats] of Object.entries(data.stats)) {
+                    html += `
+                        <div class="mb-2 pb-2 border-b border-slate-200 last:border-0">
+                            <div class="font-semibold text-slate-800">${model}</div>
+                            <div class="text-xs text-slate-500">Uses: ${stats.total_interactions}</div>
+                            <div class="text-xs text-slate-500">Avg Length: ${Math.round(stats.avg_response_length)}</div>
+                        </div>
+                    `;
+                }
+                
+                content.innerHTML = html || 'No stats available';
+            } catch (error) {
+                document.getElementById('stats-content').innerHTML = 'Error loading stats';
+            }
+        }
+
+        // Clear conversation history
+        function clearConversation() {
+            if (confirm('Are you sure you want to clear all conversation history?')) {
+                conversationHistory = [];
+                localStorage.removeItem('chatHistory');
+                location.reload();
+            }
+        }
+
+        // Initialize
+        loadModels();
+        document.getElementById('message-input').focus();
+        
+        // Dark mode functionality
+        function toggleDarkMode() {
+            const body = document.body;
+            const darkModeButton = document.querySelector('button[onclick="toggleDarkMode()"] .material-symbols-outlined');
+            
+            body.classList.toggle('dark-mode');
+            
+            // Update button icon
+            if (body.classList.contains('dark-mode')) {
+                darkModeButton.textContent = 'light_mode';
+                localStorage.setItem('darkMode', 'enabled');
+            } else {
+                darkModeButton.textContent = 'dark_mode';
+                localStorage.setItem('darkMode', 'disabled');
+            }
+        }
+        
+        // Load dark mode preference from localStorage
+        function loadDarkModePreference() {
+            const darkModePreference = localStorage.getItem('darkMode');
+            const darkModeButton = document.querySelector('button[onclick="toggleDarkMode()"] .material-symbols-outlined');
+            
+            if (darkModePreference === 'enabled') {
+                document.body.classList.add('dark-mode');
+                darkModeButton.textContent = 'light_mode';
+            } else {
+                darkModeButton.textContent = 'dark_mode';
+            }
+        }
+        
+        // Load dark mode preference on page load
+        loadDarkModePreference();
+    </script>
+</body>
+</html>
