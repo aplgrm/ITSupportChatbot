@@ -104,6 +104,11 @@ ITSupportChatbot/
 - **GET** `/api/models`
 - **Response**: `{"models": ["o4-mini", "llama-70b", "mixtral"]}`
 
+### Health Check Endpoint
+- **GET** `/api/health`
+- **Response**: System health status and component diagnostics
+- **Status Codes**: 200 (healthy), 503 (degraded), 500 (unhealthy)
+
 ### Stats Endpoint
 - **GET** `/api/stats`
 - **Response**: Model performance statistics

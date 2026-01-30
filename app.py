@@ -94,5 +94,60 @@ def get_stats():
         logger.error(f"Error getting stats: {str(e)}")
         return jsonify({'error': 'Failed to get statistics'}), 500
 
+@app.route('/api/health', methods=['GET'])
+def health_check():
+    """API health check endpoint for monitoring and diagnostics"""
+    try:
+        # Check database connectivity (knowledge base)
+        kb_status = "operational"
+        try:
+            knowledge_base.get_relevant_context("test")
+        except Exception as e:
+            kb_status = f"error: {str(e)}"
+        
+        # Check model manager status
+        model_status = "operational"
+        available_models = []
+        try:
+            available_models = model_manager.get_available_models()
+        except Exception as e:
+            model_status = f"error: {str(e)}"
+        
+        # Check API key configuration
+        api_status = "configured"
+        try:
+            config.get_api_key()
+        except Exception as e:
+            api_status = f"error: {str(e)}"
+        
+        # System status
+        health_data = {
+            "status": "healthy",
+            "timestamp": datetime.now().isoformat(),
+            "version": "1.0.0",
+            "components": {
+                "knowledge_base": kb_status,
+                "model_manager": model_status,
+                "api_configuration": api_status
+            },
+            "available_models": available_models,
+            "uptime": "running"
+        }
+        
+        # Determine overall health
+        if "error" in kb_status or "error" in model_status or "error" in api_status:
+            health_data["status"] = "degraded"
+            return jsonify(health_data), 503
+        
+        return jsonify(health_data), 200
+        
+    except Exception as e:
+        logger.error(f"Health check failed: {str(e)}")
+        return jsonify({
+            "status": "unhealthy",
+            "timestamp": datetime.now().isoformat(),
+            "error": str(e)
+        }), 500
+
 if __name__ == '__main__':
     app.run(debug=True, host='0.0.0.0', port=5002)
